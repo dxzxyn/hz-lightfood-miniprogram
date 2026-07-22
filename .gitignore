@@ -1,0 +1,62 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+package-lock.json.bak
+
+# Build outputs
+mini-app/dist/
+mini-app/unpackage/
+server/dist/
+server/build/
+.next/
+.uni-app/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+
+# IDE / Editor
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Database / runtime data
+*.sqlite
+*.sqlite3
+*.db
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage / test output
+coverage/
+.nyc_output/
+
+# Temporary files
+.temp/
+.tmp/
+*.tmp
+
+# Uploads / generated assets
+uploads/

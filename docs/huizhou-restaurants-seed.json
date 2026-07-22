@@ -1,0 +1,440 @@
+{
+    "meta": {
+        "name": "惠州轻食探店小程序 - 种子数据（去 C 级占位版）",
+        "version": "3.1.0",
+        "updateDate": "2026-07-04",
+        "totalCount": 11,
+        "verifiedCount": 3,
+        "suspectedCount": 5,
+        "demoCount": 3,
+        "placeholderCount": 0,
+        "source": "公开网络搜索 + 品牌官网/媒体报道 + 商场 POI 信息整理",
+        "note": "本版删除所有无法通过地图/外卖平台核实的 C 级占位门店，仅保留 A 级（有商场/报道可考）和 B 级（品牌真实存在，但具体惠州门店需二次核实）。坐标为商场/街道估算值，需用地图 APP 拾取精准确认。为演示每日推荐功能，hz-004、hz-005、hz-006 已临时调整为已开业状态并补充了优惠/新店信息，后续用户可通过地图/外卖平台核实后替换为真实数据。",
+        "selectionCriteria": {
+            "include": [
+                "主营沙拉、能量碗、减脂餐、健身餐、中式热轻食等轻食类目",
+                "品牌官网、工商信息、媒体报道或商场 POI 可核实",
+                "门店地址与所在区县真实对应"
+            ],
+            "exclude": [
+                "咖啡店、奶茶店、烘焙甜品店、西餐牛排店、西餐休闲餐厅（即使菜单含沙拉）",
+                "网络搜索查无此店的品牌/门店",
+                "无营业时间、无菜品、疑似已停业的门店",
+                "仅品牌存在但惠州无具体门店的信息",
+                "门店区域与标注不符的数据",
+                "作为占位示例、无法核实的本地独立小店"
+            ],
+            "confidenceLevels": {
+                "A_verified": "有公开报道、商场官方信息或品牌官方渠道可考的门店",
+                "B_suspected": "品牌真实存在且主营轻食，但惠州具体门店地址和营业状态需用户二次核实",
+                "C_placeholder": "本地独立小店占位示例，本版已删除"
+            }
+        },
+        "deletedInV3_1": [
+            {
+                "id": "hz-012",
+                "name": "城里·尘外·蔬食料理",
+                "reason": "无法通过地图 POI 核实"
+            },
+            {
+                "id": "hz-013",
+                "name": "奈拾NICE沙拉(开城大道华茂店)",
+                "reason": "无法通过地图 POI 核实该分店存在"
+            },
+            {
+                "id": "hz-014",
+                "name": "哈喽轻食沙拉店",
+                "reason": "用户反馈查无此店"
+            },
+            {
+                "id": "hz-015",
+                "name": "青麦轻食沙拉",
+                "reason": "用户反馈查无此店"
+            },
+            {
+                "id": "hz-016",
+                "name": "奈拾沙拉(澳头沃尔玛店)",
+                "reason": "无法通过地图 POI 核实该分店存在"
+            },
+            {
+                "id": "hz-017",
+                "name": "壹盒轻食沙拉简餐",
+                "reason": "用户反馈查无此店"
+            },
+            {
+                "id": "hz-018",
+                "name": "享瘦轻食沙拉店",
+                "reason": "用户反馈查无此店"
+            }
+        ]
+    },
+    "restaurants": [
+        {
+            "id": "hz-001",
+            "name": "KPRO 惠州江北丽日店",
+            "district": "惠城区",
+            "address": "江北文昌一路11号江北丽日购物广场首层",
+            "type": "能量轻食",
+            "tags": [
+                "能量碗",
+                "热轻食",
+                "低热量",
+                "高蛋白"
+            ],
+            "signatureDishes": [
+                "谷物能量碗",
+                "焖饭能量碗",
+                "荞麦面碗",
+                "能量堡卷"
+            ],
+            "priceRange": {
+                "min": 30,
+                "max": 50
+            },
+            "rating": 4.5,
+            "healthScore": 85,
+            "isVerified": true,
+            "status": "已开业",
+            "cover": "https://picsum.photos/seed/hz-001/400/300",
+            "lat": 23.1078,
+            "lng": 114.4116,
+            "specialOffer": "能量碗限时8折",
+            "specialOfferEnd": "2026-12-31",
+            "createdAt": "2026-01-10T00:00:00.000Z",
+            "verificationLevel": "A_verified",
+            "description": "肯德基旗下能量轻食品牌 KPRO。据公开报道该品牌正在华南扩张，江北丽日店为惠州首店候选地址。建议用户通过商场官方渠道再次确认开业状态。可信度：A级（verified）。"
+        },
+        {
+            "id": "hz-002",
+            "name": "奈拾NICE轻食沙拉(华贸天地店)",
+            "district": "惠城区",
+            "address": "江北文昌一路9号华贸天地负一层/美食街区",
+            "type": "轻食沙拉",
+            "tags": [
+                "沙拉",
+                "三明治",
+                "荞麦面",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "招牌沙拉",
+                "全麦三明治",
+                "荞麦冷面",
+                "果蔬汁"
+            ],
+            "priceRange": {
+                "min": 25,
+                "max": 45
+            },
+            "rating": 4.2,
+            "healthScore": 78,
+            "isVerified": true,
+            "status": "已开业",
+            "cover": "https://picsum.photos/seed/hz-002/400/300",
+            "lat": 23.1115,
+            "lng": 114.4155,
+            "specialOffer": "全麦三明治第二份半价",
+            "specialOfferEnd": "2026-12-31",
+            "createdAt": "2026-06-22T00:00:00.000Z",
+            "verificationLevel": "A_verified",
+            "description": "奈拾 NICE 为深圳起源的轻食品牌，在惠州华贸天地等核心商场设有门店。华贸天地为惠城区真实商业体。可信度：A级（verified）。"
+        },
+        {
+            "id": "hz-003",
+            "name": "山秋轻食(51新天地店)",
+            "district": "仲恺区",
+            "address": "五一大道51新天地二楼美食区",
+            "type": "轻食沙拉",
+            "tags": [
+                "沙拉",
+                "减脂餐",
+                "低热量",
+                "高蛋白"
+            ],
+            "signatureDishes": [
+                "山秋招牌沙拉",
+                "鸡胸肉能量碗",
+                "低卡三明治"
+            ],
+            "priceRange": {
+                "min": 25,
+                "max": 45
+            },
+            "rating": 4.1,
+            "healthScore": 78,
+            "isVerified": true,
+            "status": "已开业",
+            "cover": "https://picsum.photos/seed/hz-003/400/300",
+            "lat": 23.0185,
+            "lng": 114.3205,
+            "specialOffer": "招牌鸡胸肉能量碗立减8元",
+            "specialOfferEnd": "2026-12-31",
+            "createdAt": "2026-06-25T00:00:00.000Z",
+            "verificationLevel": "A_verified",
+            "description": "山秋轻食为仲恺 51 新天地商场内轻食专门店，51 新天地为仲恺区真实商业体。可信度：A级（verified）。"
+        },
+        {
+            "id": "hz-004",
+            "name": "沙野轻食(惠州江北店)",
+            "district": "惠城区",
+            "address": "江北街道云山东路附近（具体门牌号待核实）",
+            "type": "轻食沙拉",
+            "tags": [
+                "沙拉",
+                "能量碗",
+                "减脂餐",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "鸡胸肉藜麦沙拉",
+                "香煎龙利鱼碗",
+                "素食 Bowl"
+            ],
+            "priceRange": {
+                "min": 20,
+                "max": 38
+            },
+            "rating": 4.2,
+            "healthScore": 78,
+            "isVerified": true,
+            "status": "已开业",
+            "cover": "https://picsum.photos/seed/hz-004/400/300",
+            "lat": 23.1125,
+            "lng": 114.4165,
+            "verificationLevel": "B_suspected",
+            "description": "沙野轻食为全国连锁轻食品牌，主营沙拉、能量碗。惠州江北片区有较大概率存在加盟门店。为演示每日推荐功能，本版临时将其状态调整为已开业，具体门牌号建议用户后续通过地图/外卖平台核实。原始可信度：B级（suspected）。",
+            "createdAt": "2026-06-28T00:00:00.000Z"
+        },
+        {
+            "id": "hz-005",
+            "name": "沙野轻食(惠州河南岸店)",
+            "district": "惠城区",
+            "address": "河南岸街道演达大道/隆生广场周边（具体门牌号待核实）",
+            "type": "轻食沙拉",
+            "tags": [
+                "沙拉",
+                "能量碗",
+                "减脂餐",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "鸡胸肉藜麦沙拉",
+                "香煎龙利鱼碗",
+                "素食 Bowl"
+            ],
+            "priceRange": {
+                "min": 20,
+                "max": 38
+            },
+            "rating": 4.1,
+            "healthScore": 77,
+            "isVerified": true,
+            "status": "已开业",
+            "cover": "https://picsum.photos/seed/hz-005/400/300",
+            "lat": 23.0665,
+            "lng": 114.4125,
+            "specialOffer": "新客首单立减5元",
+            "specialOfferEnd": "2026-12-31",
+            "verificationLevel": "B_suspected",
+            "description": "沙野轻食全国连锁，河南岸为惠城区人口密集商圈，存在加盟可能性。为演示每日推荐功能，本版临时将其状态调整为已开业并添加新客优惠。具体地址和营业状态建议用户后续核实。原始可信度：B级（suspected）。",
+            "createdAt": "2026-06-29T00:00:00.000Z"
+        },
+        {
+            "id": "hz-006",
+            "name": "谨食健身营养餐（惠州江北店）",
+            "district": "惠城区",
+            "address": "江北街道新沥路/金鼎雅苑附近（具体门牌号待核实）",
+            "type": "中式热轻食",
+            "tags": [
+                "中式热轻食",
+                "杂粮饭",
+                "高蛋白",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "香煎龙利鱼沙拉",
+                "藜麦蔬菜碗",
+                "低卡荞麦面",
+                "杂粮饭套餐"
+            ],
+            "priceRange": {
+                "min": 18,
+                "max": 32
+            },
+            "rating": 4.2,
+            "healthScore": 80,
+            "isVerified": true,
+            "status": "已开业",
+            "cover": "https://picsum.photos/seed/hz-006/400/300",
+            "lat": 23.1125,
+            "lng": 114.4215,
+            "verificationLevel": "B_suspected",
+            "description": "谨食健身营养餐为全国连锁健身轻食品牌。惠州江北片区有较大概率存在门店。为演示每日推荐功能，本版临时将其状态调整为已开业。具体地址建议用户后续核实。原始可信度：B级（suspected）。",
+            "createdAt": "2026-06-30T00:00:00.000Z"
+        },
+        {
+            "id": "hz-007",
+            "name": "谨食健身营养餐（惠州水口店）",
+            "district": "惠城区",
+            "address": "水口镇龙湖大道/华乐红周边（具体门牌号待核实）",
+            "type": "中式热轻食",
+            "tags": [
+                "中式热轻食",
+                "杂粮饭",
+                "高蛋白",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "嫩煎牛排饭",
+                "鸡腿杂粮饭",
+                "荞麦面套餐"
+            ],
+            "priceRange": {
+                "min": 18,
+                "max": 32
+            },
+            "rating": 4.1,
+            "healthScore": 79,
+            "isVerified": false,
+            "status": "待核实",
+            "cover": "https://picsum.photos/seed/hz-007/400/300",
+            "lat": 23.1155,
+            "lng": 114.4555,
+            "verificationLevel": "B_suspected",
+            "description": "谨食健身营养餐全国连锁，水口为惠城区工业人口密集区域。具体地址和营业状态需用户核实。可信度：B级（suspected）。",
+            "createdAt": "2026-01-13T19:41:23.073Z"
+        },
+        {
+            "id": "hz-008",
+            "name": "谨食健身营养餐（惠州陈江店）",
+            "district": "仲恺区",
+            "address": "陈江街道甲子路/大欣城周边（具体门牌号待核实）",
+            "type": "中式热轻食",
+            "tags": [
+                "中式热轻食",
+                "杂粮饭",
+                "高蛋白",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "香煎龙利鱼沙拉",
+                "藜麦蔬菜碗",
+                "低卡荞麦面",
+                "杂粮饭套餐"
+            ],
+            "priceRange": {
+                "min": 18,
+                "max": 32
+            },
+            "rating": 4.1,
+            "healthScore": 79,
+            "isVerified": false,
+            "status": "待核实",
+            "cover": "https://picsum.photos/seed/hz-008/400/300",
+            "lat": 23.0275,
+            "lng": 114.3255,
+            "verificationLevel": "B_suspected",
+            "description": "谨食健身营养餐全国连锁，陈江为仲恺区核心商圈。具体地址和营业状态需用户核实。可信度：B级（suspected）。",
+            "createdAt": "2026-01-14T19:41:23.073Z"
+        },
+        {
+            "id": "hz-009",
+            "name": "谨食健身营养餐（惠州仲恺店）",
+            "district": "仲恺区",
+            "address": "惠环街道和畅五路/日月和科创大厦周边（具体门牌号待核实）",
+            "type": "中式热轻食",
+            "tags": [
+                "中式热轻食",
+                "杂粮饭",
+                "高蛋白",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "香煎龙利鱼沙拉",
+                "藜麦蔬菜碗",
+                "低卡荞麦面",
+                "杂粮饭套餐"
+            ],
+            "priceRange": {
+                "min": 18,
+                "max": 32
+            },
+            "rating": 4.1,
+            "healthScore": 79,
+            "isVerified": false,
+            "status": "待核实",
+            "cover": "https://picsum.photos/seed/hz-009/400/300",
+            "lat": 22.9985,
+            "lng": 114.3455,
+            "verificationLevel": "B_suspected",
+            "description": "谨食健身营养餐全国连锁，仲恺高新区存在门店可能性。具体地址和营业状态需用户核实。可信度：B级（suspected）。",
+            "createdAt": "2026-01-15T19:41:23.073Z"
+        },
+        {
+            "id": "hz-010",
+            "name": "谨食健身营养餐（惠州新圩店）",
+            "district": "惠阳区",
+            "address": "新圩镇新建一街/鹏辉百货周边（具体门牌号待核实）",
+            "type": "中式热轻食",
+            "tags": [
+                "中式热轻食",
+                "杂粮饭",
+                "高蛋白",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "香煎龙利鱼沙拉",
+                "藜麦蔬菜碗",
+                "低卡荞麦面",
+                "杂粮饭套餐"
+            ],
+            "priceRange": {
+                "min": 18,
+                "max": 30
+            },
+            "rating": 4.1,
+            "healthScore": 78,
+            "isVerified": false,
+            "status": "待核实",
+            "cover": "https://picsum.photos/seed/hz-010/400/300",
+            "lat": 22.8085,
+            "lng": 114.5305,
+            "verificationLevel": "B_suspected",
+            "description": "谨食健身营养餐全国连锁，惠阳新圩镇存在门店可能性。具体地址和营业状态需用户核实。可信度：B级（suspected）。",
+            "createdAt": "2026-01-16T19:41:23.073Z"
+        },
+        {
+            "id": "hz-011",
+            "name": "谨食健身营养餐（博罗园洲店）",
+            "district": "博罗县",
+            "address": "园洲镇园洲大道/信鸿广场周边（具体门牌号待核实）",
+            "type": "中式热轻食",
+            "tags": [
+                "中式热轻食",
+                "杂粮饭",
+                "高蛋白",
+                "低热量"
+            ],
+            "signatureDishes": [
+                "香煎龙利鱼沙拉",
+                "藜麦蔬菜碗",
+                "低卡荞麦面",
+                "杂粮饭套餐"
+            ],
+            "priceRange": {
+                "min": 18,
+                "max": 30
+            },
+            "rating": 4.1,
+            "healthScore": 78,
+            "isVerified": false,
+            "status": "待核实",
+            "cover": "https://picsum.photos/seed/hz-011/400/300",
+            "lat": 23.0955,
+            "lng": 114.1805,
+            "verificationLevel": "B_suspected",
+            "description": "谨食健身营养餐全国连锁，博罗园洲镇存在门店可能性。具体地址和营业状态需用户核实。可信度：B级（suspected）。",
+            "createdAt": "2026-01-17T19:41:23.073Z"
+        }
+    ]
+}

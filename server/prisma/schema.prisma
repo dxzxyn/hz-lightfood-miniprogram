@@ -1,0 +1,283 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 餐厅
+model Restaurant {
+  id            String   @id @default(uuid())
+  name          String
+  district      String
+  address       String
+  type          String
+  tags          String[] // 标签数组
+  signatureDishes String[] // 招牌菜
+  priceMin      Int      @map("price_min")
+  priceMax      Int      @map("price_max")
+  rating        Float    @default(0)
+  healthScore   Int      @default(0) @map("health_score")
+  isVerified    Boolean  @default(false) @map("is_verified")
+  status        String   @default("待验证") // 待验证 / 已开业 / 已停业
+  cover           String?
+  lat             Float?
+  lng             Float?
+  description     String?
+  specialOffer    String?  @map("special_offer")
+  specialOfferEnd DateTime? @map("special_offer_end")
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  dishes    Dish[]
+  foodLogs  FoodLog[]
+  favorites Favorite[]
+
+  @@map("restaurants")
+}
+
+// 菜品
+model Dish {
+  id            String   @id @default(uuid())
+  restaurantId  String   @map("restaurant_id")
+  name          String
+  cover         String?
+  calories      Int? // 卡路里 kcal
+  protein       Float? // 蛋白质 g
+  carbs         Float? // 碳水 g
+  fat           Float? // 脂肪 g
+  sodium        Float? // 钠 mg
+  tags          String[]
+  price         Float?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  foodLogs   FoodLog[]
+
+  @@map("dishes")
+}
+
+// 用户
+model User {
+  id          String   @id @default(uuid())
+  openid      String?  @unique // 微信小程序 openid
+  nickname    String?
+  avatar      String?
+  dailyCalorieGoal Int?  @default(1500) @map("daily_calorie_goal")
+  dietaryPreferences String[] @map("dietary_preferences")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  foodLogs     FoodLog[]
+  favorites    Favorite[]
+  pointRecords PointRecord[]
+  achievements UserAchievement[]
+  likes        Like[] // 用户点的赞
+  checkIns     CheckIn[] // 每日打卡记录
+  submissions  Submission[] // 新店提交记录
+  redemptions  UserRedemption[] // 积分兑换记录
+
+  @@map("users")
+}
+
+// 食记（饮食日记）
+model FoodLog {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  restaurantId String?  @map("restaurant_id")
+  dishId       String?  @map("dish_id")
+  photos       String[]
+  rating       String   @default("worth_trying") // amazing / worth_trying / average / avoid
+  diary        String?
+  calories     Int?
+  likeCount    Int      @default(0) @map("like_count") // 点赞数缓存
+  logDate      DateTime @default(now()) @map("log_date")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant Restaurant? @relation(fields: [restaurantId], references: [id], onDelete: SetNull)
+  dish       Dish?       @relation(fields: [dishId], references: [id], onDelete: SetNull)
+  likes      Like[]      // 食记收到的赞
+
+  @@map("food_logs")
+}
+
+// 收藏
+model Favorite {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  restaurantId String   @map("restaurant_id")
+  type         String   @default("treasure") // treasure / pass / want
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  restaurant Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, restaurantId, type])
+  @@map("favorites")
+}
+
+// 积分记录
+model PointRecord {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  points      Int
+  action      String   // 行为描述：记录食记、收藏店铺等
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("point_records")
+}
+
+// 成就
+model Achievement {
+  id          String   @id @default(uuid())
+  code        String   @unique
+  name        String
+  description String
+  icon        String
+  condition   String // 解锁条件描述
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+// 用户成就关联
+model UserAchievement {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  achievementId String   @map("achievement_id")
+  unlockedAt    DateTime @default(now()) @map("unlocked_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+// 每日打卡记录
+model CheckIn {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  checkInDate  DateTime @map("check_in_date") @db.Date // 只保留日期
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, checkInDate])
+  @@map("check_ins")
+}
+
+// 每日推荐记录
+model DailyRecommend {
+  id           String   @id @default(uuid())
+  userId       String?  @map("user_id")
+  type         String // inspiration / discount / new_shop
+  restaurantId String   @map("restaurant_id")
+  reason       String?
+  recommendDate DateTime @default(now()) @map("recommend_date")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("daily_recommends")
+}
+
+// 食记点赞
+model Like {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id") // 点赞用户
+  foodLogId  String   @map("food_log_id") // 被点赞的食记
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  foodLog FoodLog @relation(fields: [foodLogId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, foodLogId])
+  @@map("likes")
+}
+
+// 举报
+model Report {
+  id           String   @id @default(uuid())
+  reporterId   String?  @map("reporter_id")
+  targetType   String   @map("target_type") // restaurant / food_log
+  targetId     String   @map("target_id")
+  reason       String
+  status       String   @default("pending") // pending / reviewed / resolved / rejected
+  reviewNote   String?  @map("review_note")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("reports")
+}
+
+// 新店提交
+model Submission {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  name          String // 店铺名称
+  district      String // 区域
+  address       String // 地址
+  type          String // 类型
+  tags          String[] // 标签
+  signatureDishes String[] // 招牌菜
+  priceMin      Int      @map("price_min")
+  priceMax      Int      @map("price_max")
+  cover         String?  // 封面图
+  lat           Float?
+  lng           Float?
+  description   String?
+  status        String   @default("pending") // pending / approved / rejected
+  reviewNote    String?  @map("review_note")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("submissions")
+}
+
+// 积分兑换商品
+model RedemptionItem {
+  id            String   @id @default(uuid())
+  name          String // 商品名称
+  description   String? // 商品描述
+  icon          String // 图标 emoji 或 URL
+  pointsCost    Int      @map("points_cost") // 所需积分
+  stock         Int      @default(-1) // -1 表示不限量
+  limitPerUser  Int      @default(1) @map("limit_per_user") // 每人限兑次数，-1 不限
+  sortOrder     Int      @default(0) @map("sort_order")
+  enabled       Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  redemptions UserRedemption[]
+
+  @@map("redemption_items")
+}
+
+// 用户兑换记录
+model UserRedemption {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  itemId        String   @map("item_id")
+  quantity      Int      @default(1)
+  totalPoints   Int      @map("total_points")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item RedemptionItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("user_redemptions")
+}
