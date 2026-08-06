@@ -20,7 +20,9 @@ interface ApiResponse<T = any> {
 /** 判断当前是否运行在微信开发者工具模拟器中 */
 function isDevTools(): boolean {
   try {
-    return typeof uni !== 'undefined' && uni.getSystemInfoSync().platform === 'devtools'
+    const platform = typeof uni !== 'undefined' ? uni.getSystemInfoSync().platform : 'unknown'
+    console.warn('[request] current platform:', platform)
+    return platform === 'devtools'
   } catch {
     return false
   }
@@ -63,6 +65,8 @@ function doRequest<T = any>(options: RequestOptions, retryCount = 0): Promise<T>
   const { url, method = 'GET', data, params, header = {}, showError = true } = options
   const fullUrl = buildUrl(url, params)
 
+  console.warn('[request] doRequest:', method, fullUrl, 'retryCount:', retryCount)
+
   return new Promise((resolve, reject) => {
     uni.request({
       url: fullUrl,
@@ -87,32 +91,29 @@ function doRequest<T = any>(options: RequestOptions, retryCount = 0): Promise<T>
       },
       fail: (err) => {
         const rawMsg = err?.errMsg || ''
+        console.error('[request] fail:', fullUrl, rawMsg, err)
 
-        // 微信开发者工具模拟器偶尔无法访问 LAN IP（Windows 防火墙/虚拟网卡/代理导致），
-        // 在 devtools 环境下失败一次后自动回退到 localhost:3001，避免开发阶段频繁断连。
-        const shouldFallback =
-          retryCount === 0 &&
-          isDevTools() &&
-          !fullUrl.startsWith('http://localhost') &&
-          !fullUrl.startsWith('http://127.0.0.1') &&
-          (rawMsg.includes('fail') || rawMsg.includes('timeout') || rawMsg.includes('超时'))
-
-        if (shouldFallback) {
-          const localUrl = fullUrl.replace(/^https?:\/\/[^/]+/, 'http://localhost:3001')
-          console.warn(`[devtools 网络回退] LAN 请求失败，尝试本地地址：${localUrl}`)
-          // localUrl 已包含完整 query string，不能再传 params，否则会造成重复参数
-          doRequest<T>({ ...options, url: localUrl, params: undefined, showError: false }, retryCount + 1)
-            .then(resolve)
-            .catch(() => {
-              // 回退也失败，仍按原始错误提示，避免弹出两条 toast
-              const message = formatFailMessage(err)
-              if (showError) {
-                uni.showToast({ title: message, icon: 'none' })
-              }
-              reject(new Error(message))
-            })
-          return
-        }
+        // 真机调试阶段临时禁用 devtools localhost 回退，避免误判导致请求发往手机 localhost
+        // 如需恢复，取消下面这段注释即可
+        // const shouldFallback =
+        //   retryCount === 0 &&
+        //   isDevTools() &&
+        //   !fullUrl.startsWith('http://localhost') &&
+        //   !fullUrl.startsWith('http://127.0.0.1') &&
+        //   (rawMsg.includes('fail') || rawMsg.includes('timeout') || rawMsg.includes('超时'))
+        //
+        // if (shouldFallback) {
+        //   const localUrl = fullUrl.replace(/^https?:\/\/[^/]+/, 'http://localhost:3001')
+        //   console.warn(`[devtools 网络回退] LAN 请求失败，尝试本地地址：${localUrl}`)
+        //   doRequest<T>({ ...options, url: localUrl, params: undefined, showError: false }, retryCount + 1)
+        //     .then(resolve)
+        //     .catch(() => {
+        //       const message = formatFailMessage(err)
+        //       if (showError) { uni.showToast({ title: message, icon: 'none' }) }
+        //       reject(new Error(message))
+        //     })
+        //   return
+        // }
 
         const message = formatFailMessage(err)
         if (showError) {

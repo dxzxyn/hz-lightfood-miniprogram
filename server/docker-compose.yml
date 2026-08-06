@@ -40,11 +40,11 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin123
     ports:
-      - "9002:9000"
-      - "9003:9001"
+      - "0.0.0.0:9002:9000"
+      - "0.0.0.0:9003:9001"
     volumes:
       - minio_data:/data
-    command: server /data --console-address ":9001"
+    command: server /data --console-address ":9001" --address ":9000"
 
 volumes:
   postgres_data:

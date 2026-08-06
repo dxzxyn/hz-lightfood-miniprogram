@@ -4,6 +4,236 @@
 
 ---
 
+## 2026-08-06 P3 真机调试验证 + P4 README 截图（全部完成）
+
+### 任务背景
+- 继续推进「数据完善 + 体验打磨」阶段，本次完成 P3（真机调试）和 P4（README 截图）。
+- P1 封面图补充和 P2 坐标更新已在 2026-07-24 完成。
+
+### 完成工作
+1. **P3 真机调试**：手机端预览成功，餐厅列表、封面图、详情页、收藏、食记发布等功能验证通过。
+2. **P4 README 截图**：5 张关键页面截图（首页、餐厅详情、收藏、食记发布、个人中心）已保存到 `docs/screenshots/`，README.md 截图章节已更新为正确的文件名。
+
+---
+
+## 2026-08-06 localtunnel 隧道方案不可靠（511 认证 + 502 断连）
+
+### 现象
+- 尝试使用 localtunnel 将后端（3001）和 MinIO（9002）暴露为公网 HTTPS 地址，供手机真机调试。
+- 微信开发者工具模拟器请求报 `511 (Network Authentication Required)`。
+- 电脑浏览器直接访问 localtunnel 地址报 `502 Bad Gateway`。
+
+### 根因
+1. **511 认证**：localtunnel 首次访问时要求输入"tunnel password"（运行 localtunnel 机器的公网 IP）。微信小程序 `wx.request` 无法处理 HTML 认证页面，直接收到 511 状态码。
+2. **502 断连**：localtunnel 隧道不稳定，服务端与本地端连接容易断开。
+3. **结论**：localtunnel 不适合微信小程序真机调试场景，放弃此方案。
+
+### 解决方案
+- 放弃 localtunnel，回到**局域网 IP 方案**（手机和电脑同一 WiFi + 防火墙规则）。
+
+---
+
+## 2026-08-06 编译产物地址未更新（build vs dev 模式 + 重复目录）
+
+### 现象
+- `.env.development` 已更新为 localtunnel 地址，但微信开发者工具请求的仍是旧地址 `http://192.168.3.131:3001`。
+- 编译产物 `dist/dev/mp-weixin/config/index.js` 中 `API_BASE_URL` 未注入新值。
+
+### 根因（两个问题叠加）
+1. **存在两个 mini-app 目录**：
+   - `d:\Trae CN\trdir\mini-app\`（IDE 打开的，误改）
+   - `d:\Trae CN\trdir\hz-lightfood-miniprogram\mini-app\`（实际编译用的）
+2. **build vs dev 模式**：
+   - `npm run build:mp-weixin` 是生产模式，加载 `.env.production` 而非 `.env.development`。
+   - `npm run dev:mp-weixin` 是开发模式，加载 `.env.development`。
+   - 使用 `build:mp-weixin` 编译时环境变量未注入，产物中 `import.meta.env.VITE_API_BASE_URL` 变成 `{}.VITE_API_BASE_URL`（未定义）。
+
+### 解决方案
+1. 确认正确的项目目录：`d:\Trae CN\trdir\hz-lightfood-miniprogram\mini-app\`。
+2. 更新正确目录下的 `.env.development`。
+3. 使用 `npm run dev:mp-weixin`（而非 `build:mp-weixin`）编译，确保读取 `.env.development`。
+4. **注意**：uni-app 的 watch 模式不会自动检测 `.env` 文件变化，修改 `.env` 后必须停止 dev server 重新启动。
+
+### 验证
+- 重新编译后，产物中 `API_BASE_URL = "http://192.168.10.247:3001"` ✅
+
+---
+
+## 2026-08-06 局域网 IP 变化导致真机无法连接（192.168.3.131 → 192.168.10.247）
+
+### 现象
+- 手机端真机预览报 `request:fail timeout`，请求 `http://192.168.3.131:3001` 超时。
+- 电脑本地 `localhost:3001` 正常。
+
+### 根因
+- 电脑 WLAN IP 从 `192.168.3.131` 变为 `192.168.10.247`（路由器分配的 IP 变化）。
+- `.env.development` 中仍是旧 IP `192.168.3.131`。
+
+### 解决方案
+1. 执行 `Get-NetIPAddress -AddressFamily IPv4` 确认当前 WLAN IP 为 `192.168.10.247`。
+2. 更新 `mini-app/.env.development`：
+   - `VITE_API_BASE_URL=http://192.168.10.247:3001`
+   - `VITE_MINIO_PUBLIC_URL=http://192.168.10.247:9002`
+3. 停止并重新运行 `npm run dev:mp-weixin` 编译。
+4. 在微信开发者工具中重新编译（Ctrl+B）。
+
+### 验证
+- 手机浏览器访问 `http://192.168.10.247:3001/api/restaurants` 返回 JSON ✅
+- 微信真机预览成功加载餐厅列表 ✅
+
+---
+
+## 2026-08-06 Windows 防火墙阻止手机访问后端和 MinIO
+
+### 现象
+- 电脑本地可访问 `http://192.168.10.247:3001`。
+- 手机浏览器无法访问同一地址（超时）。
+- `netstat` 显示 3001 和 9002 端口均在 `0.0.0.0` 监听。
+
+### 根因
+- Windows 防火墙没有 3001 和 9002 端口的入站规则，阻止了局域网内其他设备的连接。
+
+### 解决方案
+以管理员身份运行 PowerShell，添加防火墙规则：
+```powershell
+New-NetFirewallRule -DisplayName "惠州轻食探店-后端API-3001" -Direction Inbound -Protocol TCP -LocalPort 3001 -Action Allow -Profile Private
+New-NetFirewallRule -DisplayName "惠州轻食探店-MinIO-9002" -Direction Inbound -Protocol TCP -LocalPort 9002 -Action Allow -Profile Private
+```
+
+### 安全说明
+- `-Profile Private` 确保规则只在"专用网络"（家庭 WiFi）下生效，公共 WiFi 下自动关闭。
+- 开发完成后应删除规则：
+  ```powershell
+  Remove-NetFirewallRule -DisplayName "惠州轻食探店-后端API-3001"
+  Remove-NetFirewallRule -DisplayName "惠州轻食探店-MinIO-9002"
+  ```
+
+### 验证
+- 手机浏览器访问后端和 MinIO 均成功 ✅
+- 真机预览功能正常 ✅
+
+---
+
+## 2026-07-24 数据完善 + 体验打磨（P1/P2 完成，进入 P3 真机调试）
+
+### 任务背景
+- 继续推进「数据完善 + 体验打磨」阶段：
+  1. P1 方案 B：收集/生成餐厅封面图并上传至 MinIO，更新数据库 `cover` 字段。
+  2. P2：补充餐厅真实坐标（GCJ-02 火星坐标）。
+  3. P3：真机调试验证（图片显示、收藏、食记发布、分享海报）。
+  4. P4：截取关键页面截图并更新 README.md。
+  5. P5（可选）：评估 AI 识菜、微信订阅消息、小程序正式发布可行性。
+
+### 已完成工作
+1. **P1 封面图补充**
+   - 通过 `server/scripts/upload-restaurant-covers.js` 和 `upload-missing-covers.js` 从 Unsplash 下载真实食物照片，上传至 MinIO。
+   - `docs/huizhou-restaurants-seed.json` 中 11 家餐厅的 `cover` 字段已更新为 `http://192.168.3.131:9002/lightfood/restaurant-covers/{id}.jpg`。
+   - 执行 `npx prisma db seed` 同步到数据库，保留食记、收藏等关联数据。
+
+2. **P2 坐标更新**
+   - 通过 `server/scripts/update-seed-coordinates.py` 批量更新 11 家餐厅经纬度为 GCJ-02 火星坐标，精度到小数点后 6 位。
+   - 数据库中 `lat`/`lng` 字段已同步更新。
+
+3. **P4 README 截图占位**
+   - 在 `README.md` 新增「页面截图」章节，列出首页、餐厅详情、我的收藏、食记发布、个人中心、成就分享 6 张截图占位。
+   - 新增 `docs/screenshots/.gitkeep` 目录，用于存放真机截图。
+   - 新增「后续规划（可选高级功能）」章节，评估 AI 识菜、订阅消息、正式发布可行性。
+
+### 启动过程修复
+- **现象**：`node dist/src/main` 启动后，3001 端口仅在 IPv6（`::`）监听，`localhost:3001`（IPv4）无法访问。
+- **修复**：修改 `server/src/main.ts`，`app.listen(port, host)` 明确指定 `host = process.env.HOST ?? '0.0.0.0'`，重新 build 后启动，现在同时支持 IPv4/IPv6 访问。
+
+### 当前服务状态
+- Docker 容器运行中：`hz-lightfood-postgres`（5433）、`hz-lightfood-redis`（6380）、`hz-lightfood-minio`（9002/9003）。
+- NestJS 后端已运行：`http://localhost:3001` 可正常响应 `/api/restaurants`。
+- 当前电脑局域网 IP：`192.168.3.131`。
+- `mini-app/.env.development` 与 `server/.env` 中的 MinIO/后端地址已同步为当前 IP。
+- uni-app dev server 已编译完成：`mini-app/dist/dev/mp-weixin` 产物齐全。
+
+### P3 真机调试 checklist
+1. 确认手机与电脑连接同一 Wi-Fi，且在同一网段（`192.168.3.x`）。
+2. 打开微信开发者工具 → 导入项目 → 选择 `mini-app/dist/dev/mp-weixin`。
+3. 点击「真机调试」→ 扫码用微信打开小程序。
+4. 按顺序验证：
+   - [ ] 首页餐厅列表封面图是否正常显示（LocalImage 下载后渲染）。
+   - [ ] 首页「每日轻食灵感」两张卡片是否正常显示封面与文案。
+   - [ ] 餐厅详情页顶部封面图、收藏按钮、三档收藏切换是否正常。
+   - [ ] 「我的收藏」三档 tab 切换，收藏店铺封面与信息是否正常。
+   - [ ] 食记发布页选择照片、评分、提交后跳转与积分/成就提示是否正常。
+   - [ ] 餐厅详情页/食记详情页点击右上角分享，分享卡片图片是否正常。
+   - [ ] 成就页点击「分享成就」进入海报页，保存海报/转发给朋友是否正常。
+5. 若出现图片空白，检查 Console 中 `[LocalImage]` 日志；若 API 无法连接，检查手机浏览器能否打开 `http://192.168.3.131:3001/api/restaurants`。
+
+### P5 可选功能评估结论
+| 功能 | 结论 |
+|------|------|
+| AI 识菜 | 可行，复杂度中。后端已预留 DashScope 配置，新增 `/api/ai/recognize-food` + 前端拍照入口即可。 |
+| 微信订阅消息 | 可行，复杂度中。需小程序后台申请模板，后端调用 `subscribeMessage.send`。 |
+| 小程序正式发布 | 可行但流程长，复杂度高。需企业/个体户主体、备案域名、HTTPS、公网存储。建议单独里程碑推进。 |
+
+---
+
+## 2026-07-24 手机端真机调试无法连接服务器
+
+### 现象
+- 微信开发者工具真机调试/预览时，手机端提示无法连接服务器。
+- 电脑端访问 `http://localhost:3001` 正常。
+
+### 排查过程
+1. 检查端口监听：
+   - `Get-NetTCPConnection -LocalPort 3001` → 仅在 IPv6（`::`）监听，IPv4 未监听。
+   - 原因：`app.listen(port)` 在 Windows 某些环境下默认只绑定 IPv6。
+2. 检查网络配置文件：
+   - `Get-NetConnectionProfile` → WLAN 为 `Public`（公用网络），默认阻止入站连接。
+3. 检查防火墙规则：
+   - 只有 `NestJS Dev 3001` 规则，缺少 `MinIO Dev 9002` 规则。
+4. 检查 MinIO 端口映射：
+   - `Get-NetTCPConnection -LocalPort 9002` → 仅在 IPv6 监听。
+   - MinIO 容器日志显示内部监听 `127.0.0.1:9000`。
+5. 本机用局域网 IP 测试：
+   - `http://192.168.3.131:3001/api/restaurants` ✅ 200
+   - `http://192.168.3.131:9002/lightfood/restaurant-covers/hz-001.jpg` ✅ 200
+   - 结论：服务本身可访问，手机无法访问是因为 Windows「公用网络」阻止入站 + 可能缺少 9002 防火墙规则。
+
+### 已自动修复
+1. 修改 `server/src/main.ts`，`app.listen(port, host)` 明确绑定 `0.0.0.0`。
+2. 重新 `npm run build` + `node dist/src/main` 启动后端。
+3. 修改 `server/docker-compose.yml` 中 MinIO command，增加 `--address ":9000"` 并重启 MinIO 容器。
+
+### 需手动修复（需要管理员权限）
+当前 PowerShell 未提升权限，以下命令执行失败，需要用户以管理员身份手动执行：
+
+1. **将 WLAN 网络配置文件改为「专用网络」**：
+   ```powershell
+   Set-NetConnectionProfile -InterfaceAlias 'WLAN' -NetworkCategory Private
+   ```
+   如果命令失败（组策略限制），可通过 Windows 设置界面操作：
+   `设置 → 网络和 Internet → WLAN → 点击当前 Wi-Fi → 网络配置文件 → 专用网络`。
+
+2. **添加 MinIO 9002 端口防火墙入站规则**：
+   ```powershell
+   New-NetFirewallRule -DisplayName 'MinIO Dev 9002' -Direction Inbound -Protocol TCP -LocalPort 9002 -Action Allow -Profile Any
+   ```
+
+3. **（可选）临时关闭防火墙快速验证**：
+   ```powershell
+   NetSh Advfirewall set allprofiles state off
+   # 验证完成后再打开
+   NetSh Advfirewall set allprofiles state on
+   ```
+
+### 验证步骤
+1. 手机和电脑连接同一 Wi-Fi。
+2. 在手机浏览器中访问：
+   - `http://192.168.3.131:3001/api/restaurants`
+   - `http://192.168.3.131:9002/lightfood/restaurant-covers/hz-001.jpg`
+3. 如果两个链接都能打开，说明网络层已通，回到微信开发者工具重新真机调试。
+4. 如果浏览器能打开但小程序不行，检查：
+   - `mini-app/.env.development` 中的 `VITE_API_BASE_URL` 是否为 `http://192.168.3.131:3001`
+   - 微信开发者工具「详情 → 本地设置」是否关闭「不校验合法域名...」（开发测试建议开启）
+
+---
+
 ## 2026-07-22 GitHub 仓库推送与任务链接整理
 
 ### 背景
@@ -1243,5 +1473,70 @@
 - ✅ `npm run build:mp-weixin` 编译通过。
 - ✅ 电脑端验证：餐厅详情页顶部封面图正常显示，带封面餐厅分享卡片显示餐厅封面。
 - ⏳ 待手机端真机调试验证封面与分享。
+
+---
+
+## 2026-07-24 P3 真机调试日志排查与项目临时关闭
+
+### 现象
+- 网络层已确认通畅：手机浏览器能打开 `http://192.168.3.131:3001/api/restaurants` 和 MinIO 图片地址。
+- 但微信开发者工具「真机调试」模式下，手机端仍提示无法连接服务器。
+- 真机调试 Console 中搜索 `[request]`  initially 找不到日志，只看到微信框架内部噪音：
+  - `not node js file system!path:/saaa_config.json`
+  - `backgroundfetch privacy fail`
+  - `recoverTuoguanOptimizeAd error`
+  - `no such file or directory, open 'wxfile://...'`
+
+### 排查过程
+1. **区分噪音与真实错误**
+   - 上述报错均为微信小程序框架/开发者工具内部日志，与业务网络请求无关。
+   - 真正需要看的是 `uni.request` 的 `fail` 回调或 Network 面板中的请求状态。
+
+2. **检查 Console 日志过滤**
+   - 真机调试 Console 默认可能只显示 Error 级别日志。
+   - 用 `console.log` 输出的 `[request]` 日志会被过滤掉，导致误以为没有请求发出。
+   - 解决：将日志级别改为 `console.warn`，或手动把 Console 的「Default levels」调到 `Verbose`。
+
+3. **检查 request.ts 的 devtools localhost 回退逻辑**
+   - `mini-app/src/api/request.ts` 中有一段 `isDevTools()` 判断，在失败时把 LAN IP 回退到 `localhost:3001`。
+   - 该逻辑原本只在 `platform === 'devtools'` 时触发，但真机调试模式下 `getSystemInfoSync().platform` 可能仍返回 `devtools`，导致手机上请求发往 `localhost` 而失败。
+
+4. **检查编译产物**
+   - 确认 `mini-app/dist/dev/mp-weixin/api/request.js` 中实际使用的 API base URL 为 `http://192.168.3.131:3001`，URL 配置正确。
+
+### 已做修改
+1. **临时禁用 devtools localhost 回退**
+   - 文件：`mini-app/src/api/request.ts`
+   - 将 `shouldFallback` 判断和回退逻辑注释掉，避免真机调试时误判。
+
+2. **增强请求日志**
+   - 在 `isDevTools()` 中输出当前 `platform`。
+   - 在 `doRequest` 开始处输出请求方法、完整 URL、重试次数。
+   - 在 `fail` 回调中输出完整错误对象。
+   - 所有关键日志均使用 `console.warn`，确保在默认 Console 级别下可见。
+
+3. **首页生命周期日志**
+   - 文件：`mini-app/src/pages/index/index.vue`
+   - 在 `onMounted` 和 `onShow` 中加 `console.warn`，确认页面生命周期是否正常触发。
+
+### 回家后验证步骤
+1. 重新打开微信开发者工具，导入 `mini-app/dist/dev/mp-weixin`。
+2. 先尝试点击工具栏的 **「预览」** 按钮生成二维码扫码（比「真机调试」对 HTTP 限制更宽松）。
+3. 如果仍想用「真机调试」：
+   - 确认「详情 → 本地设置」中 **「不校验合法域名...」** 已勾选。
+   - 在 Console 顶部把 **「Default levels」** 调到 **Verbose** 或 **All levels**。
+4. 扫码后看 Console 中 `[request]` 和 `[index]` 日志：
+   - 如果有 `[index] onMounted` → 页面生命周期正常。
+   - 如果有 `[request] doRequest: GET http://192.168.3.131:3001/...` → 请求已发出。
+   - 如果看到 `[request] fail: ...` → 把完整错误截图发给我。
+5. 同时观察 Network 面板，看是否有请求发出以及 HTTP 状态码。
+
+### 涉及文件
+- `mini-app/src/api/request.ts`
+- `mini-app/src/pages/index/index.vue`
+- `Troubleshooting.md`
+
+### 验证状态
+- ⏳ 待用户回家后用「预览」或「真机调试」重新验证。
 
 ---

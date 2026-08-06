@@ -18,8 +18,16 @@ const localSrc = ref('')
 const loading = ref(false)
 const error = ref(false)
 
+function isDevTools(): boolean {
+  try {
+    return typeof uni !== 'undefined' && uni.getSystemInfoSync().platform === 'devtools'
+  } catch {
+    return false
+  }
+}
+
 function loadImage(url: string) {
-  console.log('[LocalImage] loadImage called, raw src:', url)
+  console.warn('[LocalImage] loadImage called, raw src:', url)
 
   if (!url) {
     console.warn('[LocalImage] empty src')
@@ -33,12 +41,21 @@ function loadImage(url: string) {
   localSrc.value = ''
 
   const normalizedUrl = normalizeImageUrl(url)
-  console.log('[LocalImage] normalized url:', normalizedUrl)
+  console.warn('[LocalImage] normalized url:', normalizedUrl)
+
+  // 开发者工具模拟器直接走网络图片地址，避免 downloadFile 在 LAN IP 环境下超时
+  if (isDevTools()) {
+    console.warn('[LocalImage] devtools mode, use original url')
+    localSrc.value = normalizedUrl
+    loading.value = false
+    emit('load')
+    return
+  }
 
   uni.downloadFile({
     url: normalizedUrl,
     success: (res) => {
-      console.log('[LocalImage] download response:', res.statusCode, res.tempFilePath)
+      console.warn('[LocalImage] download response:', res.statusCode, res.tempFilePath)
       if (res.statusCode === 200 && res.tempFilePath) {
         localSrc.value = res.tempFilePath
         emit('load')

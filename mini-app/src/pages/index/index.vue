@@ -326,11 +326,13 @@ function getUserLocation() {
 
 // ===== 生命周期 =====
 onMounted(() => {
+  console.warn('[index] onMounted')
   loadSearchHistory()
   getUserLocation()
 })
 
 onShow(() => {
+  console.warn('[index] onShow, listLength:', restaurantList.value.length)
   // 页面显示时刷新数据
   if (restaurantList.value.length === 0) {
     fetchList(true)
